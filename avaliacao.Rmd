@@ -2,21 +2,27 @@
 title: "Análise Exploratória de Parâmetros Clínicos do Escore SOFA em R"
 author: 'Polyana Silva de Araújo'
 date: "2026-11-17"
-output: html_document
+output: 
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float: true
+    theme: readable
+    highlight: tango
 ---
 
-# Análise Exploratória de Parâmetros Clínicos do Escore SOFA em R
+# Análise Exploratória de Parâmetros Clínicos do Escore SOFA
 
-Os dados a seguir representam parâmetros fisiológicos e laboratoriais de pacientes monitorados para avaliação de disfunção orgânica pelo escore SOFA (Sequential Organ Failure Assessment), abrangendo seis sistemas: Respiratório (Pa02_Fi02 em mmHg), Coagulação (Plaquetas × 103/ μL), Hepático (Bilirrubina em mg/dL), Cardiovascular (PAM em mmHg e vasopressores/inotrópicos em μg/kg/min), Neurológico (Escala de Glasgow) e Renal ( Creatinina em mg/dL e Diurese em mL/24h).
+Os dados a seguir representam parâmetros fisiológicos e laboratoriais de pacientes monitorados para avaliação de disfunção orgânica pelo escore SOFA (Sequential Organ Failure Assessment), abrangendo seis sistemas: Respiratório (`Pa02_Fi02` em mmHg), Coagulação (`Plaquetas` × 103/ μL), Hepático (`Bilirrubina` em mg/dL), Cardiovascular (`PAM` em mmHg e vasopressores/inotrópicos em μg/kg/min), Neurológico (Escala de `Glasgow`) e Renal ( `Creatinina` em mg/dL e `Diurese` em mL/24h).
 
 ```{r}
-# importacao de bibliotecas
 library(tidyverse)
 library(ggpubr)
 ```
 
-## Entendendo o dataset
+## Importação e Análise Descritiva
 
+### Carregamento dos dados
 ```{r}
 df = read.csv("data/SOFA_db.csv")
 df
@@ -27,42 +33,38 @@ df
 ```{r}
 str(df)
 ```
-- Podemos ver que o dataset contém 13 colunas, sendo a primeira coluna o ID do paciente, a segunda a Classificação desse paciente e as restantes colunas numéricas que representam os parâmetros  fisiológicos e laboratoriais de cada paciente.
-
-### Resumo estatístico
-
 ```{r}
 summary(df)
 ```
-- Podemos notar que as colunas Adrelina e Dopamina estão zeradas em todos os pacientes, logo não iremos incluir essas duas colunas nas analíses estatísticas.
-- Acima foi feito o resumo estatístico de todo o dataset, porém nesse caso é importante fazer a análise separando os pacientes a partir da sua classificação.
-- Irei verificar quais são as classificações desses pacientes e qual é a proporção de pacientes por classificação.
-
+```{r}
+# Valores ausentes por coluna
+colSums(is.na(df))
+```
 ```{r}
 table(df$Classificacao)
 ```
 
-## Análise estatística por classificação
+- O conjuntos tem 500 pacientes e 13 variáveis, sem valores ausentes. `ID` e `Classificacao` são variáveis categóricas e as demais numéricas.
+- `Adrenalina` e `Dopamina` são zero em todos os pacientes e não trazem informação 
+- `Glasgow` vai de 1 a 15.
+
+### Tendência e dispersão
 
 Aqui queremos saber a média, a mediana, o intervalo interquartil (IQR), o mínimo e o máximo das variáveis numéricas, para isso irei 
 
 ```{r}
-num_variaveis = c("PaO2_FiO2", "Plaquetas", "Bilirrubina", "PAM", "Noradrenalina", "Dobutamina", "Glasgow", "Creatinina", "Diurese")
+variaveis = c("PaO2_FiO2", "Plaquetas", "Bilirrubina", "PAM", "Creatinina", "Diurese")
 
-df_controlada <- df %>%
-  filter(Classificacao == "Controlada") %>%
-  select(num_variaveis)
-
-summary(df_controlada)
+dados_longos <- df %>%
+  pivot_longer(
+    cols = variaveis,
+    names_to = "variavel",
+    values_to = "valor"
+  )
 ```
 
-
 ```{r}
-df_grave <- df %>%
-  filter(Classificacao == "Grave") %>% 
-  select(num_variaveis)
-
-summary(df_grave)
+dados_longos
 ```
 
 ```{r}
